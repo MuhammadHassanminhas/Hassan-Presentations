@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hassan Presentations</title>
+<style>
+  @font-face { font-family: 'Plus Jakarta Sans'; src: url('ds473/fonts/jakarta-latin.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+  @font-face { font-family: 'Inter'; src: url('ds473/fonts/inter-latin.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: grid; place-items: center; padding: 40px 20px;
+    background: radial-gradient(900px 520px at 50% 40%, #fff 0%, #F6FAF9 60%, #EEF6F4 100%); color: #10292B; font: 400 17px/1.55 Inter, system-ui, sans-serif; }
+  main { width: min(760px, 100%); }
+  .k { font: 700 13px Inter; letter-spacing: .16em; text-transform: uppercase; color: #0F6E7A; }
+  h1 { font: 800 clamp(36px, 6vw, 56px)/1.05 'Plus Jakarta Sans', sans-serif; letter-spacing: -.03em; margin: 10px 0 32px; }
+  a.card { display: block; text-decoration: none; color: inherit; background: #fff; border: 1px solid #DCE8E6; border-radius: 18px; padding: 28px 30px;
+    transition: transform .25s cubic-bezier(.22,.8,.24,1), box-shadow .25s, border-color .25s; }
+  a.card:hover { transform: translateY(-3px); border-color: #0F6E7A; box-shadow: 0 18px 40px -22px rgba(15,110,122,.45); }
+  .card h2 { font: 700 24px/1.25 'Plus Jakarta Sans', sans-serif; margin: 6px 0 8px; }
+  .card p { color: #4F6669; }
+  .go { margin-top: 16px; font-weight: 600; color: #0F6E7A; }
+  footer { margin-top: 28px; font-size: 14px; color: #7B9093; }
+</style>
+</head>
+<body>
+<main>
+  <div class="k">Presentations</div>
+  <h1>Muhammad Hassan</h1>
+  <a class="card" href="ds473/">
+    <div class="k">DS473 Time Series Analysis · 22 December 2026</div>
+    <h2>Zero-shot TimesFM-3 against 15 conventional models</h2>
+    <p>Hourly electricity use in 6 European countries: forecasts, errors and what changed when we varied the inputs.</p>
+    <div class="go">Open the presentation &rarr;</div>
+  </a>
+  <footer>Air University, Islamabad</footer>
+</main>
+</body>
+</html>

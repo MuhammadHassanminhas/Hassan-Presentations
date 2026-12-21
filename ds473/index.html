@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-shot TimesFM-3 vs 15 models | DS473 Group 4</title>
+<link rel="stylesheet" href="css/deck.css">
+<script>window.__errs=[];window.addEventListener("error",function(e){window.__errs.push(e.message+" @"+(e.filename||"")+":"+e.lineno)});</script>
+</head>
+<body class="is-title">
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-models" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 3v18M5 21h14M6 7h12M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
+    <symbol id="i-rule" viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8"/><path d="M14 8h6v6"/></symbol>
+    <symbol id="i-stats" viewBox="0 0 24 24"><path d="M3 12c2-6 4-6 6 0s4 6 6 0 4-6 6 0"/></symbol>
+    <symbol id="i-tree" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.2"/><circle cx="6" cy="13" r="2.2"/><circle cx="18" cy="13" r="2.2"/><circle cx="3.5" cy="20" r="1.6"/><circle cx="9" cy="20" r="1.6"/><path d="M11 7l-4 4M13 7l4 4M5.2 15l-1 3.4M7 15l1.5 3.4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24"><path d="M5 12h14"/><circle cx="12" cy="12" r="9"/></symbol>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div id="stage">
+
+<!-- 1. TITLE -->
+<section class="slide" id="s-title">
+  <div class="bgdots"></div><div class="glow"></div>
+  <svg class="wave" id="title-wave" viewBox="0 0 1920 300" preserveAspectRatio="none"></svg>
+  <div class="inner">
+    <div class="brand">
+      <img src="img/air-university.png" alt="Air University logo">
+      <div class="bt">Air University, Islamabad<span>Department of Creative Technology</span></div>
+    </div>
+    <h1 id="title-h1">Can a <span class="hl">ready-made AI model</span> forecast electricity demand?</h1>
+    <div class="sub">Zero-shot <b>TimesFM-3</b> against <b>15 conventional models</b> in six European countries, up to one week ahead.</div>
+  </div>
+  <div class="meta"><b>DS473 Time Series Analysis</b> &middot; Group 4<br>Instructor: <b>Dr. Qurat-ul-Ain</b><br>22 December 2026</div>
+  <div class="people">
+    <div class="person"><div class="n">Muhammad Hassan</div><div class="r">Reg. No. <b>242876</b></div></div>
+    <div class="person"><div class="n">Muhammad Muneeb Maqsood</div><div class="r">Reg. No. <b>242883</b></div></div>
+    <div class="person"><div class="n">Muhammad Fezan Riaz</div><div class="r">Reg. No. <b>242873</b></div></div>
+    <div class="person"><div class="n">Muhammad AbuBakar</div><div class="r">Reg. No. <b>242005</b></div></div>
+  </div>
+  <div class="hint">PRESS ENTER OR TAP TO BEGIN</div>
+</section>
+
+<!-- 2. PROBLEM -->
+<section class="slide" id="s-problem">
+  <div class="head"><div class="kicker">The problem</div><h1 class="title">The grid must know tomorrow's demand, <span class="hl">hour by hour</span></h1></div>
+  <div class="problem">
+    <div class="points">
+      <div class="point step" data-step="1"><div class="num">1</div><p>Power grids plan every hour <b>from tomorrow up to next week</b>. They need a forecast of electricity use for each hour.</p></div>
+      <div class="point step" data-step="2"><div class="num">2</div><p>Normal forecasting models must be <b>trained and tuned</b> on each country's own history first.</p></div>
+      <div class="point q step" data-step="3"><div class="num">?</div><p><b>Our question:</b> can a ready-made AI model, with <b>zero training</b> on our data, forecast just as well?</p></div>
+    </div>
+    <div class="card" style="padding:26px 26px 10px">
+      <div class="small" style="margin-bottom:8px"><b style="color:var(--ink-2)">Germany and Luxembourg</b> &middot; real electricity use, megawatts (MW)</div>
+      <div id="problem-chart"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. OVERVIEW -->
+<section class="slide vc" id="s-overview">
+  <div class="head"><div class="kicker">Overview</div><h1 class="title">Our project in five steps</h1></div>
+  <div class="road" id="road">
+    <svg class="links" id="road-links" width="1680" height="640" viewBox="0 0 1680 640"></svg>
+    <div class="node step scale" data-step="1" style="left:0;top:40px"><div class="icn"><svg class="ic"><use href="#i-db"/></svg></div><div class="no">STEP 1</div><h3>Data</h3><p>Hourly electricity use of <b>6 European countries</b>, 2021 to 2026, plus temperature forecasts.</p></div>
+    <div class="node step scale" data-step="2" style="left:345px;top:290px"><div class="icn"><svg class="ic"><use href="#i-models"/></svg></div><div class="no">STEP 2</div><h3>Models</h3><p>Google's <b>TimesFM-3</b> with no training, against <b>15 conventional models</b>.</p></div>
+    <div class="node step scale" data-step="3" style="left:690px;top:40px"><div class="icn"><svg class="ic"><use href="#i-scale"/></svg></div><div class="no">STEP 3</div><h3>Fair test</h3><p>Every day for a year, each model forecast the <b>next 7 days</b>. Rules locked first.</p></div>
+    <div class="node step scale" data-step="4" style="left:1035px;top:290px"><div class="icn"><svg class="ic"><use href="#i-sliders"/></svg></div><div class="no">STEP 4</div><h3>Variations</h3><p>We added <b>temperature</b>, <b>calendar</b> and <b>neighbours</b>, and made data arrive late.</p></div>
+    <div class="node final step scale" data-step="5" style="left:1380px;top:40px"><div class="icn"><svg class="ic"><use href="#i-flag"/></svg></div><div class="no">FINDING</div><h3>Result</h3><p><b>Best on day 1.</b> Tuned trees catch up by day 7. Temperature and calendar help; neighbours do not.</p></div>
+  </div>
+</section>
+
+<!-- 4. DATA -->
+<section class="slide vc" id="s-data">
+  <div class="head"><div class="kicker">Data</div><h1 class="title">Six countries, <span class="hl">every hour</span> for almost six years</h1></div>
+  <div class="datagrid">
+    <div>
+      <div class="stats step" data-step="1">
+        <div class="stat"><div class="v">6</div><div class="l">European countries</div></div>
+        <div class="stat"><div class="v">51,120</div><div class="l">hours per country, Jan 2021 to Oct 2026</div></div>
+        <div class="stat"><div class="v">358</div><div class="l">test forecasts per country, one per day</div></div>
+      </div>
+      <div class="countries step" data-step="1">
+        <div class="country"><span class="code">DE-LU</span>Germany and Luxembourg</div>
+        <div class="country"><span class="code">FR</span>France</div>
+        <div class="country"><span class="code">NL</span>Netherlands</div>
+        <div class="country"><span class="code">BE</span>Belgium</div>
+        <div class="country"><span class="code">AT</span>Austria</div>
+        <div class="country"><span class="code">PL</span>Poland</div>
+      </div>
+      <div class="timeline step" data-step="3">
+        <div class="tl-bar"><div class="tr">Train</div><div class="va">Check</div><div class="te">Final test</div></div>
+        <div class="tl-lab"><div style="flex:15">12 Feb 2024 to 30 Apr 2025<br><b>models learn</b></div><div style="flex:6">May to Oct 2025<br><b>settings chosen</b></div><div style="flex:12">Nov 2025 to Oct 2026<br><b>scored once, at the end</b></div></div>
+      </div>
+    </div>
+    <div class="sources step" data-step="2">
+      <div class="src"><div class="logo"><div class="wm">ENTSO-E</div></div><div><h4>ENTSO-E Transparency Platform</h4><p>Real electricity use, grid operators' forecasts and power flows between countries.</p></div></div>
+      <div class="src"><div class="logo"><div class="wm">Open<br>Meteo</div></div><div><h4>Open-Meteo</h4><p>Temperature forecasts, a population-weighted average of 4 cities per country (5 for Germany and Luxembourg).</p></div></div>
+      <div class="src"><div class="logo"><img src="img/huggingface.svg" alt="Hugging Face logo"></div><div><h4>Hugging Face</h4><p>Every data version is stored and tagged in our <b>private Hugging Face dataset</b>, with all test forecasts. TimesFM came from Hugging Face too.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. EXPECTED -->
+<section class="slide vc" id="s-expect">
+  <div class="head"><div class="kicker">What we expected</div><h1 class="title">Four expectations, <span class="hl">written down before the test</span></h1></div>
+  <div class="hyps">
+    <div class="hyp step" data-step="1"><div class="tag">EXPECTATION 1</div><h3>TimesFM-3 will be <b>clearly better</b> than the best trained model.</h3><p class="ex">We would call it a win only if a statistics test proved it, in most countries and forecast lengths.</p></div>
+    <div class="hyp step" data-step="2"><div class="tag">EXPECTATION 2</div><h3>Adding <b>neighbouring countries'</b> electricity use will make TimesFM-3 better.</h3><p class="ex">Example: to forecast Austria, also show the model Germany's recent electricity use.</p></div>
+    <div class="hyp step" data-step="3"><div class="tag">EXPECTATION 3</div><h3>Neighbours will help <b>even more in hard hours</b>: very cold, very hot or very high demand.</h3><p class="ex">Hard hours were fixed in advance: the coldest 5%, hottest 5% and highest-demand 5% of training hours.</p></div>
+    <div class="hyp step" data-step="4"><div class="tag">EXPECTATION 4</div><h3>The <b>3 neighbours that trade the most power</b> with a country are the best ones to add.</h3><p class="ex">Tested against adding all neighbours, and against 3 neighbours picked at random.</p></div>
+  </div>
+</section>
+
+<!-- 6. MODELS -->
+<section class="slide vc" id="s-models">
+  <div class="head"><div class="kicker">Models</div><h1 class="title">One ready-made AI model against <span class="hl">15 conventional models</span></h1></div>
+  <div class="families">
+    <div class="fam step" data-step="1"><div class="icn"><svg class="ic"><use href="#i-rule"/></svg></div><h3>Simple rules</h3><div class="d">Copy the past. The baseline every model must beat.</div><ul><li>Same as last week</li><li>Same as yesterday</li></ul></div>
+    <div class="fam step" data-step="2"><div class="icn"><svg class="ic"><use href="#i-stats"/></svg></div><h3>Statistical</h3><div class="d">Classic time-series models from our course (FPP2).</div><ul><li>ETS</li><li>Harmonic regression</li><li>SARIMAX</li></ul></div>
+    <div class="fam step" data-step="3"><div class="icn"><svg class="ic"><use href="#i-tree"/></svg></div><h3>Machine learning</h3><div class="d">Learn patterns from our own training data.</div><ul><li>XGBoost</li><li>LightGBM</li><li>PatchTST</li></ul></div>
+    <div class="fam ai step" data-step="4"><div class="icn"><svg class="ic"><use href="#i-spark"/></svg></div><h3>Ready-made AI</h3><div class="d">Pre-trained by Google on many other series. <b style="color:#fff">No training on our data.</b></div><ul><li>TimesFM-2.5</li><li class="star">TimesFM-3 <img src="img/google.svg" alt="Google logo"></li></ul></div>
+  </div>
+  <div class="tools step" data-step="5">
+    <span>15 conventional models in total, counting variants such as Box-Cox. Built with</span>
+    <span class="t"><img src="img/python.svg" alt="">Python</span>
+    <span class="t"><img src="img/pytorch.svg" alt="">PyTorch</span>
+    <span class="t"><img src="img/huggingface.svg" alt="">Hugging Face</span>
+    <span class="t"><img src="img/github.svg" alt="">GitHub</span>
+  </div>
+</section>
+
+<!-- 7. SETTINGS -->
+<section class="slide vc" id="s-settings">
+  <div class="head"><div class="kicker">Model settings</div><h1 class="title">Every setting was chosen <span class="hl">before</span> the test year</h1></div>
+  <table class="settings step fade" data-step="1">
+    <thead><tr><th>Model</th><th>What it is</th><th>Main settings</th></tr></thead>
+    <tbody>
+      <tr><td>Same as last week / yesterday</td><td>Repeats the past</td><td>No settings</td></tr>
+      <tr><td>ETS</td><td>Exponential smoothing</td><td>Daily pattern; form chosen automatically; refit monthly on the last 12 weeks</td></tr>
+      <tr><td>Harmonic regression</td><td>ARIMA + sine waves</td><td><b>6</b> sine/cosine pairs for the weekly shape; ARIMA orders automatic; refit monthly</td></tr>
+      <tr><td>SARIMAX</td><td>ARIMA + temperature + holidays</td><td>Temperature break points chosen by BIC; refit monthly on 12 weeks</td></tr>
+      <tr><td>XGBoost</td><td>Tree model</td><td><b>575</b> trees, depth <b>8</b>, learning rate <b>0.2</b>, 70% of rows per tree</td></tr>
+      <tr><td>LightGBM</td><td>Tree model</td><td><b>15</b> leaves, learning rate <b>0.2</b>, at least 300 rows per leaf, early stopping</td></tr>
+      <tr><td>PatchTST</td><td>Neural network</td><td>Reads the last <b>336 h</b> (2 weeks) in 24-hour chunks; learning rate 0.0001; up to 3,000 steps</td></tr>
+      <tr class="hl"><td>TimesFM-2.5 / TimesFM-3</td><td>Ready-made AI (Google)</td><td><b>No training.</b> Reads the last <b>8,760 h (1 year)</b>, chosen over 2,048 and 4,096 h; gives 9 range levels</td></tr>
+    </tbody>
+  </table>
+  <p class="note step" data-step="1">Tree models also used hour, weekday, month, holidays, temperature and recent electricity use. Box-Cox variants used a compressed scale that tames big swings.</p>
+</section>
+
+<!-- 8. TEST -->
+<section class="slide vc" id="s-test">
+  <div class="head"><div class="kicker">How we ran the test</div><h1 class="title">A fair test, and <span class="hl">two ways to judge it</span></h1></div>
+  <div class="test3">
+    <div class="tcol step" data-step="1">
+      <div class="sub">The setup</div><h3>Forecast every day for a year</h3>
+      <p>Every day at <b>09:00 UTC</b>, each model forecast the <b>next 168 hours</b> (7 days). The rules were <b>locked on 5 Dec 2026</b>, before any test forecast.</p>
+      <div class="cal" id="cal"></div>
+      <div class="runs" id="runs"></div>
+      <div class="bignums"><div><b>358</b><span>days</span></div><div><b>168</b><span>hours each</span></div><div><b>6</b><span>countries</span></div></div>
+    </div>
+    <div class="tcol step" data-step="2">
+      <div class="sub">Diebold-Mariano test</div><h3>Real win, or luck?</h3>
+      <p><b>Why:</b> a model can win on average just by luck. The test asks: are the daily wins <b>big and steady enough</b> to be real? We ran many checks, so a <b>Holm correction</b> raised the bar.</p>
+      <div id="dm-chart" class="interactive" style="margin-top:14px"></div>
+      <div class="impact"><div><b>Impact.</b> France, next day: TimesFM-3 was off by <b>1,249 MW</b>, the best tree by <b>1,627 MW</b>. After the correction p = <b>0.0506</b>, just over the 0.05 limit: <b>not proven</b>.</div></div>
+    </div>
+    <div class="tcol step" data-step="3">
+      <div class="sub">Pinball loss</div><h3>Is the range any good?</h3>
+      <p><b>Why:</b> models also give a range ("80% sure it is in here"). Pinball loss scores the range and <b>punishes the side that missed</b> harder.</p>
+      <div class="chips" style="margin-top:12px;gap:8px"><span class="chip on" style="--c:#008c99;cursor:default;font-size:14px;padding:5px 11px"><span class="sw"></span>TimesFM-3 with its 80% range</span><span class="chip on" style="--c:#10292B;cursor:default;font-size:14px;padding:5px 11px"><span class="sw"></span>Real use</span></div><div id="pin-chart" class="interactive" style="margin-top:4px"></div>
+      <p style="font-size:17px;margin-top:6px">Example: 90% guess 10,000 MW. Real 10,500 gives penalty <b>450</b>; real 9,500 only <b>50</b>.</p>
+      <div class="impact"><div><b>Impact.</b> Next day, TimesFM-3's range score was <b>9.7% better</b> than LightGBM and <b>23% better</b> than SARIMAX.</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. FORECASTS -->
+<section class="slide" id="s-fc">
+  <div class="head" style="margin-bottom:22px"><div class="kicker">The forecasts</div><h1 class="title">Real forecasts against <span class="hl">real electricity use</span></h1></div>
+  <div class="interactive">
+    <div class="controls">
+      <div class="ctl"><label>Country</label><div class="seg" id="fc-zone"></div></div>
+      <div class="ctl"><label>Week</label><div class="seg" id="fc-week"></div></div>
+      <div class="ctl"><label>View</label><div class="seg" id="fc-view"><button data-v="one" class="on">Together</button><button data-v="grid">Side by side</button></div></div>
+    </div>
+    <div class="chips" id="fc-chips" style="margin-bottom:12px"></div>
+    <div id="fc-main"></div>
+    <div id="fc-grid" class="panelgrid hidden"></div>
+    <div class="note" id="fc-note"></div>
+  </div>
+</section>
+
+<!-- 10. MAIN COMPARISON -->
+<section class="slide" id="s-main">
+  <div class="head" style="margin-bottom:22px"><div class="kicker">Main comparison</div><h1 class="title">Next day, TimesFM-3 beat <span class="hl">the best pre-chosen model in all 6 countries</span></h1></div>
+  <div class="interactive">
+    <div class="controls">
+      <div class="ctl"><label>Country</label><div class="seg" id="mc-zone"></div></div>
+      <div class="ctl"><label>Forecast</label><div class="seg" id="mc-h"><button data-v="24" class="on">Next day</button><button data-v="48">2 days</button><button data-v="168">1 week</button></div></div>
+      <div class="ctl"><label>View</label><div class="seg" id="mc-view"><button data-v="chart" class="on">Chart</button><button data-v="table">Table</button></div></div>
+    </div>
+    <div class="small" id="mc-sub" style="margin:2px 0 10px"></div>
+    <div id="mc-chart"></div>
+    <div id="mc-table" class="hidden"></div>
+    <div class="proof" id="mc-proof"></div>
+  </div>
+</section>
+
+<!-- 11. DAY 1 vs DAY 7 -->
+<section class="slide" id="s-days">
+  <div class="head" style="margin-bottom:22px"><div class="kicker">Day 1 against day 7</div><h1 class="title">TimesFM-3 wins day 1. <span class="hl">By day 7 the trees catch up.</span></h1></div>
+  <div style="display:grid;grid-template-columns:1080px 1fr;gap:40px">
+    <div class="interactive">
+      <div class="controls"><div class="ctl"><label>Country</label><div class="seg" id="dy-zone"></div></div></div>
+      <div class="chips" id="dy-chips" style="margin-bottom:8px"></div>
+      <div id="dy-chart"></div>
+      <div class="note">Error is scaled so countries can be averaged: <b>1.0</b> = as large as "same as last week" was in training. "Best tree" takes the lowest of the 4 tree models at each hour, which favours the trees.</div>
+    </div>
+    <div class="callouts">
+      <div class="callout step" data-step="1"><span class="k">19% less error</span>over the whole <b>first day</b> than the best tuned tree. Better in <b>all 6</b> countries, <b>proven in 5</b>.</div>
+      <div class="callout red step" data-step="2"><span class="k">3.6% more error</span>on <b>day 7</b>. The trees were better in <b>4 of 6</b> countries.</div>
+      <div class="step" data-step="3"><div class="daystrip" id="dy-strip"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12. VARIATIONS -->
+<section class="slide" id="s-var">
+  <div class="head" style="margin-bottom:22px"><div class="kicker">What changed when we varied the inputs</div><h1 class="title">Temperature and calendar help. <span class="hl">Neighbours do not.</span></h1></div>
+  <div style="display:grid;grid-template-columns:900px 1fr;gap:44px" class="interactive">
+    <div>
+      <div class="controls">
+        <div class="ctl"><label>Country</label><div class="seg" id="vr-zone"></div></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><label>Forecast</label><div class="seg" id="vr-h"><button data-v="24" class="on">Next day</button><button data-v="48">2 days</button><button data-v="168">1 week</button></div></div>
+        <div class="ctl"><label>View</label><div class="seg" id="vr-view"><button data-v="chart" class="on">Chart</button><button data-v="table">Table</button></div></div>
+      </div>
+      <div class="small" style="margin-bottom:6px">Change in TimesFM-3's error. <b style="color:var(--green-ink)">Negative = less error</b>, <b style="color:var(--red-ink)">positive = more error</b>.</div>
+      <div id="vr-chart"></div>
+      <div id="vr-table" class="hidden"></div>
+      <div class="note" id="vr-note"></div>
+    </div>
+    <div class="step" data-step="1">
+      <div class="small" style="margin:4px 0 8px"><b style="color:var(--ink)">One real week</b>: the same TimesFM-3, given more information each time</div>
+      <div class="chips" id="vr-legend" style="margin-bottom:8px"></div>
+      <div id="vr-xmas"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. ANSWERS -->
+<section class="slide vc" id="s-answers">
+  <div class="head"><div class="kicker">Were our expectations right?</div><h1 class="title">What the test year <span class="hl">actually showed</span></h1></div>
+  <div class="hyps ans">
+    <div class="hyp step" data-step="1"><div class="verdict np"><svg><use href="#i-dash"/></svg>Not proven</div><div class="tag">EXPECTATION 1 &middot; CLEARLY BETTER</div><p class="big">TimesFM-3 had <b>10% less error</b> than the best trained model for the next day, in <b>all 6 countries</b>. But one year of data could only prove a gain of about <b>18% or more</b>.</p></div>
+    <div class="hyp step" data-step="2"><div class="verdict no"><svg><use href="#i-x"/></svg>No</div><div class="tag">EXPECTATION 2 &middot; NEIGHBOURS HELP</div><p class="big">Adding neighbours' data changed TimesFM-3's error by <b>less than 1%</b> on average: <b>0.7% less</b> next day, <b>1.2% more</b> a week ahead.</p></div>
+    <div class="hyp step" data-step="3"><div class="verdict np"><svg><use href="#i-dash"/></svg>Not proven</div><div class="tag">EXPECTATION 3 &middot; MORE HELP IN HARD HOURS</div><p class="big">Neighbours helped more in hard hours in <b>3 countries</b>; we needed 4. In Austria they cut the error by <b>7.7%</b> in hard hours, and changed almost nothing in normal hours.</p></div>
+    <div class="hyp step" data-step="4"><div class="verdict no"><svg><use href="#i-x"/></svg>No</div><div class="tag">EXPECTATION 4 &middot; BEST NEIGHBOURS</div><p class="big">Our 3 chosen neighbours were never more than <b>1.7%</b> better or worse than <b>3 random neighbours</b>, and on average only <b>0.2%</b> better.</p></div>
+  </div>
+</section>
+
+<!-- 14. CONCLUSION -->
+<section class="slide vc" id="s-concl">
+  <div class="head"><div class="kicker">Conclusion</div><h1 class="title">What we learned</h1></div>
+  <div class="concl">
+    <div class="take step" data-step="1"><div class="n">01</div><h3>No training, <span class="hl" style="color:var(--teal)">best next day</span></h3><p>TimesFM-3 had less error than <b>every</b> model we tested over the first forecast day, without ever training on our data.</p></div>
+    <div class="take step" data-step="2"><div class="n">02</div><h3>Give it a <span style="color:var(--teal)">calendar</span> for longer forecasts</h3><p>With weekend and holiday information, TimesFM-3 lost to the trees a week ahead in <b>1 country instead of 4</b>.</p></div>
+    <div class="take step" data-step="3"><div class="n">03</div><h3>Temperature matters, <span style="color:var(--teal)">neighbours do not</span></h3><p>Temperature forecasts cut its error by about <b>15%</b>. Neighbouring countries' data changed it by <b>less than 1%</b> on average.</p></div>
+  </div>
+  <div class="limits step" data-step="4"><span class="pill amber">Limits</span>The test used past data (TimesFM-3 came out on 28 Aug 2026), and the main test scored one hour per day.</div>
+</section>
+
+<!-- 15. THANK YOU -->
+<section class="slide" id="s-thanks">
+  <div class="tex"></div>
+  <div class="floaters" id="floaters"></div>
+  <svg class="wave2" id="thanks-wave" viewBox="0 0 1920 220" preserveAspectRatio="none"></svg>
+  <div class="center">
+    <div class="ty" id="ty">Thank you</div>
+    <div class="line"></div>
+    <div class="q">Questions are welcome</div>
+  </div>
+  <div class="names">
+    <div><b>Muhammad Hassan</b> 242876</div><div><b>Muhammad Muneeb Maqsood</b> 242883</div><div><b>Muhammad Fezan Riaz</b> 242873</div><div><b>Muhammad AbuBakar</b> 242005</div>
+  </div>
+  <div class="foot2">DS473 Time Series Analysis &middot; Group 4 &middot; Air University, Islamabad</div>
+</section>
+
+<div id="chrome">
+  <div class="foot"><b>Zero-shot TimesFM-3 vs 15 models</b> &middot; DS473 Group 4</div>
+  <div class="nav">
+    <button id="btn-fs" title="Full screen (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button id="btn-prev" title="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="count">1 / 15</div>
+    <button id="btn-next" title="Next (Enter)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+<div id="progress"></div>
+</div>
+</div>
+<div id="blank"></div>
+
+<script src="data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/slides.js"></script>
+<script src="js/deck.js"></script>
+</body>
+</html>
