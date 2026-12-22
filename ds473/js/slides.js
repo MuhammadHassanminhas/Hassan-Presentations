@@ -17,7 +17,6 @@
     { k: 'sn168', name: 'Same as last week', color: '#8a9a9c', dash: '7 6' },
   ];
   const MM = Object.fromEntries(MODELS.map(m => [m.k, m]));
-  const BASE = { xgb: 'XGBoost', xgb_bc: 'XGBoost (Box-Cox)', lgbm: 'LightGBM', lgbm_bc: 'LightGBM (Box-Cox)' };
   const HN = { 24: 'next day', 48: '2 days ahead', 168: '1 week ahead' };
   const INK = '#10292B';
   const fmt = CH.fmt;
@@ -332,7 +331,7 @@
       CH.hbar(chart, rows.map(r => ({ label: r.label + (r.n < 6 ? ` (${r.n} countries)` : ''), value: r.value, bold: r.bold,
         color: r.value >= 0 ? '#3BA776' : '#E58A8A', text: lessMore(r.value),
         tip: `<div class="r">TimesFM-3 error vs this model<span>${lessMore(r.value)}</span></div><div class="r">Countries compared<span>${r.n}</span></div>` })),
-        { w: 1680, rowH: 52, diverging: true, labelW: 400, valueW: 170, animate: anim });
+        { w: 1680, rowH: 60, diverging: true, labelW: 400, valueW: 170, animate: anim });
       let t = '<table class="data"><thead><tr><th>Model</th><th>TimesFM-3 error vs this model</th><th>Scaled error (MASE)</th><th>TimesFM-3 range score vs this</th><th>80% range held real value</th><th>Countries</th></tr></thead><tbody>';
       const e0 = ZONES.map(z => D.errors[z][h][TFM]);
       t += `<tr class="hl"><td><span class="sw" style="background:#008c99"></span>TimesFM-3</td><td>reference</td><td>${(e0.reduce((a, b) => a + b.mase, 0) / 6).toFixed(3)}</td><td>reference</td><td>${(e0.reduce((a, b) => a + b.cov, 0) / 6).toFixed(1)}%</td><td>6</td></tr>`;
@@ -340,15 +339,13 @@
         t += `<tr><td><span class="sw" style="background:${r.m.color}"></span>${r.label}</td><td class="${r.value >= 0 ? 'good' : 'bad'}">${lessMore(r.value)}</td><td>${r.mase.toFixed(3)}</td><td class="${r.pin >= 0 ? 'good' : 'bad'}">${r.pin >= 0 ? pct(r.pin) + ' better' : pct(r.pin) + ' worse'}</td><td>${r.cov.toFixed(1)}%</td><td>${r.n}</td></tr>`;
       });
       table.innerHTML = t + '</tbody></table><p class="note">Averages of the per-country values. Scaled error: 1.0 = as large as "same as last week" was in training. Range score = pinball loss. A perfect 80% range would hold the real value 80% of the time.</p>';
-      const proven = ZONES.filter(z => D.h1[z][h].proven).length;
-      $('#mc-proof').innerHTML = `<span class="pill ${proven ? 'green' : 'amber'}">${proven} of 6 proven</span><span>Proof check (Diebold-Mariano test, Holm-corrected), TimesFM-3 against the best tuned tree chosen in advance: <b>proven in ${proven} of 6 countries</b> ${HN[h]}. The test could only prove gains of about <b>18% or more</b>.</span>`;
     } else {
       const z = MC.zone;
       $('#mc-sub').innerHTML = `Average error ${HN[h]} in <b>${LONG[z]}</b>, in megawatts (MW). Shorter bar = closer to the real use.`;
       CH.hbar(chart, rows.map(r => ({ label: r.label, value: r.e ? r.e.mae : null, bold: r.m.k === TFM, color: r.m.color, text: r.e ? `${fmt(r.e.mae)} MW` : null,
         missing: `no test result for ${SHORT[z]}`,
         tip: r.e ? `<div class="r">Average error<span>${fmt(r.e.mae)} MW</span></div><div class="r">Scaled error (MASE)<span>${r.e.mase.toFixed(3)}</span></div><div class="r">80% range held real value<span>${r.e.cov.toFixed(1)}%</span></div>` : '' })),
-        { w: 1680, rowH: 52, labelW: 300, valueW: 160, animate: anim });
+        { w: 1680, rowH: 60, labelW: 300, valueW: 160, animate: anim });
       const e = D.errors[z][h], t0 = e[TFM];
       let t = '<table class="data"><thead><tr><th>Model</th><th>Average error (MW)</th><th>Scaled error (MASE)</th><th>TimesFM-3 error vs this model</th><th>Range score (pinball, MW)</th><th>80% range held real value</th></tr></thead><tbody>';
       rows.forEach(r => {
@@ -357,8 +354,6 @@
         t += `<tr class="${r.m.k === TFM ? 'hl' : ''}"><td><span class="sw" style="background:${r.m.color}"></span>${r.label}</td><td>${fmt(r.e.mae)}</td><td>${r.e.mase.toFixed(3)}</td><td class="${r.m.k === TFM ? '' : g >= 0 ? 'good' : 'bad'}">${r.m.k === TFM ? 'reference' : lessMore(g)}</td><td>${fmt(r.e.pinball)}</td><td>${r.e.cov.toFixed(1)}%</td></tr>`;
       });
       table.innerHTML = t + '</tbody></table>';
-      const p = D.h1[z][h];
-      $('#mc-proof').innerHTML = `<span class="pill ${p.proven ? 'green' : 'amber'}">${p.proven ? 'Proven' : 'Not proven'}</span><span>Proof check (Diebold-Mariano, Holm-corrected): TimesFM-3 against the best tuned tree chosen in advance, <b>${BASE[p.baseline]}</b>: TimesFM-3 had <b>${lessMore(p.gain)} error</b>, p = <b>${p.p_holm.toFixed(4)}</b> (needs below 0.05).</span>`;
     }
   }
   seg($('#mc-zone'), [{ v: 'ALL', label: 'All 6' }].concat(ZONES.map(z => ({ v: z, label: SHORT[z] }))), MC.zone, v => { MC.zone = v; mcRender(true); });

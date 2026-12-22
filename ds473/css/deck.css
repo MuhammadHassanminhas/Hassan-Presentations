@@ -286,8 +286,6 @@ table.settings tr.hl td:last-child { border-radius: 0 12px 12px 0; }
 .callout .k { font: 800 34px var(--head); color: var(--teal); display: block; margin-bottom: 2px; letter-spacing: -.01em; }
 .callout.red .k { color: var(--red-ink); }
 .note { font-size: 16px; color: var(--ink-3); margin-top: 12px; line-height: 1.45; }
-.proof { display: flex; align-items: center; gap: 14px; margin-top: 14px; font-size: 19px; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 20px; }
-.proof .pill { flex: none; }
 .daystrip { display: grid; grid-template-columns: 220px repeat(3, 1fr); gap: 6px; font-size: 17px; }
 .daystrip .h { font: 600 14px var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 4px 8px; text-align: center; }
 .daystrip .c { color: var(--ink); font-weight: 600; padding: 8px 10px; }
@@ -302,8 +300,6 @@ table.settings tr.hl td:last-child { border-radius: 0 12px 12px 0; }
 .take .n { font: 800 64px var(--head); color: var(--teal-soft); line-height: 1; -webkit-text-stroke: 1.5px var(--teal-2); }
 .take h3 { font: 800 30px var(--head); margin: 18px 0 12px; line-height: 1.25; }
 .take p { font-size: 21px; line-height: 1.5; color: var(--ink-2); }
-.limits { margin-top: 34px; display: flex; gap: 18px; align-items: center; font-size: 19px; color: var(--ink-2); }
-.limits .pill { flex: none; }
 
 /* 15. thank you */
 #s-thanks { padding: 0; background: radial-gradient(1200px 700px at 50% 45%, #FFFFFF 0%, var(--bg) 60%, #EAF4F2 100%); }
@@ -355,7 +351,6 @@ table.settings td { padding: 17px 18px; }
 .take { padding: 40px; min-height: 360px; }
 .take p { font-size: 23px; }
 .take h3 { font-size: 32px; }
-.limits { font-size: 21px; }
 .datagrid { gap: 40px 60px; }
 .stat .v { font-size: 56px; }
 .daystrip { grid-template-columns: 118px repeat(3, 1fr); font-size: 16px; gap: 5px; }
