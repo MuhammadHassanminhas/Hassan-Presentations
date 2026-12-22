@@ -73,43 +73,114 @@
   }
   H['s-title'] = { enter(s) { restart(s, 'play'); titleWave(); } };
 
-  /* ---------- 2. problem ---------- */
-  H['s-problem'] = {
-    enter() {
-      const f = D.forecasts.DE_LU.typical, host = $('#problem-chart');
-      const cut = 96, vals = f.actual.map((v, i) => (i < cut ? v : null));
-      const r = CH.lineChart(host, { w: 720, h: 470, xs: hours(f.start, 168), animate: true, animMs: 1800, yDomain: [Math.min(...f.actual) * 0.97, Math.max(...f.actual) * 1.02], yTicks: 5,
-        series: [{ key: 'a', label: 'Real use (MW)', color: INK, values: vals, width: 3 }], margin: { l: 78, r: 10, t: 14, b: 44 } });
-      const x0 = r.X(cut - 1), x1 = r.X(167);
-      const g = CH.el('g', {}, r.svg);
-      const rc = CH.el('rect', { x: x0, y: 14, width: x1 - x0, height: 470 - 14 - 44, fill: '#E2F0EF', rx: 10, opacity: 0 }, g);
-      r.svg.insertBefore(g, r.svg.firstChild.nextSibling);
-      const q = CH.el('text', { x: (x0 + x1) / 2, y: 230, 'text-anchor': 'middle', style: 'font:800 120px "Plus Jakarta Sans"', fill: '#0F6E7A', opacity: 0 }, r.svg); q.textContent = '?';
-      const t = CH.el('text', { x: (x0 + x1) / 2, y: 290, 'text-anchor': 'middle', style: 'font:600 20px Inter', fill: '#0F6E7A', opacity: 0 }, r.svg); t.textContent = 'the next 3 days';
-      [rc, q, t].forEach(e => { e.style.transition = 'opacity .9s ease 1.6s'; requestAnimationFrame(() => requestAnimationFrame(() => e.setAttribute('opacity', 1))); });
-    },
-  };
-
-  /* ---------- 3. overview roadmap ---------- */
+  /* ---------- 2. overview roadmap ---------- */
+  // Connectors: out of the middle of a box's side, one rounded turn, into the middle of the next box's top or bottom edge.
   function roadLinks(k) {
     const svg = $('#road-links'); svg.innerHTML = '';
-    const nodes = Array.from(document.querySelectorAll('#road .node'));
+    const nodes = Array.from(document.querySelectorAll('#road .node')), R = 26, GAP = 8, HEAD = 15;
     nodes.forEach((n, i) => {
       if (i === nodes.length - 1 || k < i + 2) return;
-      const a = nodes[i], b = nodes[i + 1];
-      const ax = a.offsetLeft + a.offsetWidth, ay = a.offsetTop + a.offsetHeight / 2;
-      const bx = b.offsetLeft, by = b.offsetTop + b.offsetHeight / 2;
-      const mx = (ax + bx) / 2;
-      const p = CH.el('path', { d: `M${ax + 6},${ay} C${mx},${ay} ${mx},${by} ${bx - 14},${by}`, class: 'draw' }, svg);
-      const head = CH.el('path', { d: `M${bx - 24},${by - 8} L${bx - 12},${by} L${bx - 24},${by + 8}`, class: 'draw', opacity: 0 }, svg);
-      if (k === i + 2 && svg.dataset.last !== String(k)) { CH.drawIn(p, 700); head.style.transition = 'opacity .3s ease .6s'; requestAnimationFrame(() => requestAnimationFrame(() => head.setAttribute('opacity', 1))); }
-      else head.setAttribute('opacity', 1);
+      const a = nodes[i], b = nodes[i + 1], down = b.offsetTop > a.offsetTop, sg = down ? 1 : -1;
+      const ax = a.offsetLeft + a.offsetWidth, ay = a.offsetTop + a.offsetHeight / 2, bx = b.offsetLeft + b.offsetWidth / 2;
+      const tipY = (down ? b.offsetTop : b.offsetTop + b.offsetHeight) - sg * GAP, end = tipY - sg * HEAD;
+      const fresh = k === i + 2 && svg.dataset.last !== String(k);
+      CH.el('circle', { cx: ax, cy: ay, r: 6 }, svg);
+      const p = CH.el('path', { d: `M${ax},${ay} H${bx - R} Q${bx},${ay} ${bx},${ay + sg * R} V${end}` }, svg);
+      const head = CH.el('path', { d: `M${bx - 10},${end} L${bx + 10},${end} L${bx},${tipY} Z`, class: 'tip-head', opacity: fresh ? 0 : 1 }, svg);
+      if (fresh) { CH.drawIn(p, 700); head.style.transition = 'opacity .3s ease .55s'; requestAnimationFrame(() => requestAnimationFrame(() => head.setAttribute('opacity', 1))); }
     });
     svg.dataset.last = k;
   }
   H['s-overview'] = { step(s, k) { roadLinks(k); }, enter() { $('#road-links').dataset.last = ''; } };
 
-  /* ---------- 8. test ---------- */
+  /* ---------- 4. data patterns ---------- */
+  const P = window.PATTERNS, PT = { zone: 'AT' };
+  const TXT = (parent, x, y, str, o = {}) => { const t = CH.el('text', { x, y, 'text-anchor': o.a || 'middle', style: `font:${o.w || 600} ${o.s || 15}px Inter`, fill: o.c || '#4A6366' }, parent); t.textContent = str; return t; };
+  const svgIn = (host, w, h) => { host.innerHTML = ''; host.classList.add('chart'); return CH.el('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}` }, host); };
+  const fadeIn = (e, ms) => { e.setAttribute('opacity', 0); e.style.transition = `opacity .5s ease ${ms}ms`; requestAnimationFrame(() => requestAnimationFrame(() => e.setAttribute('opacity', 1))); };
+  const grow = (r, y, h, ms) => { r.setAttribute('y', y + h); r.setAttribute('height', 0); r.style.transition = `y .8s cubic-bezier(.22,.8,.24,1) ${ms}ms, height .8s cubic-bezier(.22,.8,.24,1) ${ms}ms`; requestAnimationFrame(() => requestAnimationFrame(() => { r.setAttribute('y', y); r.setAttribute('height', h); })); };
+  const PW = 430, PH = 206;
+  const PTS = {
+    1() { // yearly averages
+      const z = P.zones[PT.zone], svg = svgIn($('#pt-trend'), PW, PH), v = z.years, lo = Math.min(...v), hi = Math.max(...v);
+      const X = i => 42 + i * ((PW - 84) / 4), Y = a => 140 - ((a - lo) / (hi - lo)) * 100;
+      v.forEach((a, i) => CH.el('line', { x1: X(i), x2: X(i), y1: 20, y2: 172, stroke: '#EAF1F0' }, svg));
+      const p = CH.el('path', { d: 'M' + v.map((a, i) => `${X(i)},${Y(a)}`).join('L'), fill: 'none', stroke: '#0F6E7A', 'stroke-width': 3, 'stroke-linejoin': 'round' }, svg); CH.drawIn(p, 900);
+      v.forEach((a, i) => { const g = CH.el('g', {}, svg); CH.el('circle', { cx: X(i), cy: Y(a), r: 7, fill: '#0F6E7A', stroke: '#fff', 'stroke-width': 2 }, g); const low = i > 0 && a < v[i - 1] && (i === 4 || a <= v[i + 1]), falling = i > 0 && a < v[i - 1] && !low; TXT(g, X(i) + (falling ? 12 : 0), Y(a) + (low ? 26 : -16), fmt(a), { w: 700, c: INK, s: 16 }); fadeIn(g, 150 * i); TXT(svg, X(i), 196, 2021 + i, { c: '#7B9093' }); });
+      $('#pt-trend-n').innerHTML = `${SHORT[PT.zone]}, average MW. 2021 to 2025: <b>${z.change < 0 ? '−' : '+'}${pct(z.change)}</b>`;
+    },
+    2() { // day, week, year shapes on one scale
+      const z = P.zones[PT.zone], svg = svgIn($('#pt-season'), PW, PH), all = z.day.concat(z.week, z.year);
+      const lo = Math.floor(Math.min(...all) / 10) * 10, hi = Math.ceil(Math.max(...all) / 10) * 10, Y = v => 160 - ((v - lo) / (hi - lo)) * 122, w = 118, x0 = 34, gap = 24;
+      [lo, 100, hi].forEach(v => { TXT(svg, 26, Y(v) + 5, v, { a: 'end', c: '#7B9093', s: 14, w: 500 }); });
+      [['Every day', z.day, ['0 h', '23 h'], '#008C99'], ['Every week', z.week, ['Mon', 'Sun'], '#5B6CC4'], ['Every year', z.year, ['Jan', 'Dec'], '#3BA776']].forEach(([name, v, ends, col], j) => {
+        const l = x0 + j * (w + gap), X = i => l + 6 + (i / (v.length - 1)) * (w - 12);
+        CH.el('rect', { x: l, y: 28, width: w, height: 142, rx: 10, fill: '#F6FAF9' }, svg);
+        CH.el('line', { x1: l, x2: l + w, y1: Y(100), y2: Y(100), stroke: '#C9D8D7', 'stroke-dasharray': '4 5' }, svg);
+        TXT(svg, l + w / 2, 17, name, { w: 700, c: INK, s: 16 });
+        TXT(svg, l, 192, ends[0], { a: 'start', c: '#7B9093', s: 14 }); TXT(svg, l + w, 192, ends[1], { a: 'end', c: '#7B9093', s: 14 });
+        const p = CH.el('path', { d: CH.smoothPath(v.map((a, i) => [X(i), Y(a)])), fill: 'none', stroke: col, 'stroke-width': 3.2, 'stroke-linecap': 'round' }, svg); CH.drawIn(p, 900, j * 250);
+      });
+    },
+    3() { // whole period: weekly average and what is left without the yearly season
+      const z = P.zones[PT.zone], svg = svgIn($('#pt-cycle'), PW, PH), n = z.weeks.length, lo = Math.min(...z.weeks), hi = Math.max(...z.weeks);
+      const L = 58, X = i => L + (i / (n - 1)) * (PW - L - 4), t0 = Date.parse(z.week0 + 'T00:00Z'), ticks = CH.niceTicks(lo, hi, 3), a = ticks[0], b = ticks[ticks.length - 1], Y = v => 172 - ((v - a) / (b - a)) * 158;
+      ticks.forEach(v => { CH.el('line', { x1: L, x2: PW - 4, y1: Y(v), y2: Y(v), stroke: '#EAF1F0' }, svg); TXT(svg, L - 8, Y(v) + 5, fmt(v), { a: 'end', c: '#7B9093', s: 14, w: 500 }); });
+      for (let y = 2021; y <= 2026; y++) { const i = (Date.UTC(y, y === 2026 ? 5 : 6, 1) - t0) / (7 * 864e5); TXT(svg, X(i), 196, y, { c: '#7B9093' }); }
+      const l1 = CH.el('path', { d: CH.smoothPath(z.weeks.map((v, i) => [X(i), Y(v)])), fill: 'none', stroke: '#B9D5D3', 'stroke-width': 2 }, svg);
+      const l2 = CH.el('path', { d: CH.smoothPath(z.trend.map((v, i) => [X(i), Y(v)])), fill: 'none', stroke: '#0F6E7A', 'stroke-width': 3.4 }, svg);
+      CH.drawIn(l1, 1300); CH.drawIn(l2, 1300, 400);
+    },
+    4() { // size of the daily wave on quiet and busy days
+      const s = P.zones[PT.zone].swing, svg = svgIn($('#pt-mult'), PW, PH - 20), base = 152;
+      [['Wave in MW', [s.lo, s.hi], v => fmt(v)], ['Wave in % of use', [s.loPct, s.hiPct], v => v.toFixed(1) + '%']].forEach(([name, v, f], j) => {
+        const l = j * 220, mx = Math.max(...v);
+        TXT(svg, l + 105, 16, name, { w: 700, c: INK, s: 16 });
+        CH.el('line', { x1: l, x2: l + 210, y1: base, y2: base, stroke: '#C9D8D7' }, svg);
+        v.forEach((a, i) => { const hh = (a / mx) * 100, x = l + 26 + i * 92, r = CH.el('rect', { x, width: 66, rx: 7, fill: i ? '#0F6E7A' : '#A9C6C6' }, svg); grow(r, base - hh, hh, 120 * i); const t = TXT(svg, x + 33, base - hh - 8, f(a), { w: 700, c: INK, s: 16 }); fadeIn(t, 500); TXT(svg, x + 33, base + 22, i ? 'busy days' : 'quiet days', { c: '#7B9093', s: 14.5 }); });
+      });
+    },
+  };
+  const PIDS = { 1: 'trend', 2: 'season', 3: 'cycle', 4: 'mult' };
+  seg($('#pt-zone'), ZONES.map(z => ({ v: z, label: SHORT[z] })), PT.zone, v => { PT.zone = v; for (let i = 1; i <= 4; i++) if ($('#pt-' + PIDS[i]).innerHTML) PTS[i](); });
+  H['s-pat'] = { step(s, k) { for (let i = 1; i <= 4; i++) { const h = $('#pt-' + PIDS[i]); if (k >= i) { if (!h.innerHTML) PTS[i](); } else h.innerHTML = ''; } }, leave() { for (let i = 1; i <= 4; i++) $('#pt-' + PIDS[i]).innerHTML = ''; } };
+
+  /* ---------- 8. box-cox ---------- */
+  const signed = v => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(0)}%`;
+  const BX = {
+    1() {
+      const z = P.zones.AT, host = $('#bx-why'), w = host.clientWidth || 470, h = 196, svg = svgIn(host, w, h), all = z.quiet.concat(z.busy);
+      const ticks = CH.niceTicks(Math.min(...all), Math.max(...all), 3), a = ticks[0], b = ticks[ticks.length - 1], L = 58, X = i => L + (i / 23) * (w - L - 8), Y = v => h - 32 - ((v - a) / (b - a)) * (h - 44);
+      const ax = CH.el('g', { class: 'axis' }, svg);
+      ticks.forEach(v => { CH.el('line', { x1: L, x2: w - 8, y1: Y(v), y2: Y(v), stroke: '#EAF1F0' }, svg); const t = CH.el('text', { x: L - 10, y: Y(v) + 5, 'text-anchor': 'end' }, ax); t.textContent = fmt(v); });
+      [0, 6, 12, 18, 23].forEach(i => TXT(svg, X(i), h - 8, `${i}:00`, { c: '#7B9093', s: 14, w: 500 }));
+      [[z.quiet, '#8a9a9c'], [z.busy, '#0F6E7A']].forEach(([v, c], j) => CH.drawIn(CH.el('path', { d: CH.smoothPath(v.map((q, i) => [X(i), Y(q)])), fill: 'none', stroke: c, 'stroke-width': 3.2, 'stroke-linecap': 'round' }, svg), 1000, j * 300));
+    },
+    2() {
+      const host = $('#bx-what'), w = host.clientWidth || 520, rh = 40, svg = svgIn(host, w, 6 * rh + 28), L = 190, mx = Math.max(...ZONES.map(z => P.zones[z].before)), X = v => L + 34 + (v / mx) * (w - L - 34 - 58);
+      CH.el('rect', { x: L + 34, y: 2, width: 14, height: 14, rx: 4, fill: '#A9C6C6' }, svg); TXT(svg, L + 54, 14, 'Before', { a: 'start', s: 15 });
+      CH.el('rect', { x: L + 124, y: 2, width: 14, height: 14, rx: 4, fill: '#0F6E7A' }, svg); TXT(svg, L + 144, 14, 'After Box-Cox', { a: 'start', s: 15 });
+      CH.el('line', { x1: X(0), x2: X(0), y1: 24, y2: 6 * rh + 26, stroke: '#7B9093' }, svg);
+      ZONES.slice().sort((p, q) => P.zones[q].before - P.zones[p].before).forEach((z, i) => {
+        const y = 28 + i * rh, r = P.zones[z];
+        TXT(svg, 0, y + 21, SHORT[z], { a: 'start', w: 700, c: INK, s: 17 }); TXT(svg, L - 6, y + 21, `λ ${r.lam.toFixed(2).replace('-', '−')}`, { a: 'end', c: '#7B9093', s: 15 });
+        [[r.before, '#A9C6C6', 0], [r.after, '#0F6E7A', 16]].forEach(([v, c, dy], j) => {
+          const x = Math.min(X(0), X(v)), bw = Math.max(2, Math.abs(X(v) - X(0))), b = CH.el('rect', { x: v < 0 ? X(0) : x, y: y + dy, width: 0, height: 14, rx: 4, fill: c }, svg);
+          b.style.transition = `width .8s cubic-bezier(.22,.8,.24,1) ${i * 60 + j * 450}ms, x .8s cubic-bezier(.22,.8,.24,1) ${i * 60 + j * 450}ms`;
+          requestAnimationFrame(() => requestAnimationFrame(() => { b.setAttribute('width', bw); b.setAttribute('x', x); }));
+          fadeIn(TXT(svg, Math.max(X(0), X(v)) + 8, y + dy + 12, signed(v), { a: 'start', w: 700, c: j ? '#0F6E7A' : '#4A6366', s: 14.5 }), 400 + j * 450);
+        });
+      });
+    },
+    3() {
+      $('#bx-help').innerHTML = '<table class="data"><thead><tr><th>Model</th><th>Less error in</th><th>80% range held real value</th></tr></thead><tbody>' +
+        P.bc.map(r => `<tr><td>${r.name}</td><td>${r.better} of ${r.n}</td><td>${r.covN.toFixed(1)}% &rarr; <b>${r.covB.toFixed(1)}%</b></td></tr>`).join('') + '</tbody></table>';
+    },
+  };
+  const BIDS = { 1: 'why', 2: 'what', 3: 'help' };
+  H['s-box'] = { step(s, k) { for (let i = 1; i <= 3; i++) { const h = $('#bx-' + BIDS[i]); if (k >= i) { if (!h.innerHTML) BX[i](); } else h.innerHTML = ''; } } };
+
+  /* ---------- 9. test ---------- */
   (function () {
     const cal = $('#cal'); for (let i = 0; i < 20; i++) { const d = document.createElement('div'); if (i < 4) d.className = 'o'; cal.appendChild(d); }
     const runs = $('#runs');
@@ -167,7 +238,7 @@
     },
   };
 
-  /* ---------- 9. forecast explorer ---------- */
+  /* ---------- 10. forecast explorer ---------- */
   const FC = { zone: 'DE_LU', week: 'typical', view: 'one', sel: new Set(MODELS.map(m => m.k)), all: true };
   function fcAvail() { const w = D.forecasts[FC.zone][FC.week]; return MODELS.filter(m => w.models[m.k]); }
   function fcChips() {
@@ -234,7 +305,7 @@
   bindSeg($('#fc-view'), v => { FC.view = v; fcRender(true); });
   H['s-fc'] = { enter() { fcRender(true); } };
 
-  /* ---------- 10. main comparison ---------- */
+  /* ---------- 11. main comparison ---------- */
   const MC = { zone: 'ALL', h: 24, view: 'chart' };
   const TFM = 'tfm3_s2_c8760';
   function mcRows() {
@@ -295,7 +366,7 @@
   bindSeg($('#mc-view'), v => { MC.view = v; mcRender(true); });
   H['s-main'] = { enter() { mcRender(true); } };
 
-  /* ---------- 11. day 1 vs day 7 ---------- */
+  /* ---------- 12. day 1 vs day 7 ---------- */
   const DY = { zone: 'ALL', on: new Set(['tfm3_s2_c8760', 'best_tree', 'sn168']) };
   const DYS = [
     { k: 'tfm3_s2_c8760', name: 'TimesFM-3', color: '#008c99', w: 3.2 },
@@ -328,7 +399,7 @@
   dyStrip();
   H['s-days'] = { enter() { dyRender(true); } };
 
-  /* ---------- 12. variations ---------- */
+  /* ---------- 13. variations ---------- */
   const VR = { zone: 'ALL', h: 24, view: 'chart' };
   const VARS = [
     { k: 'temp', label: 'Add temperature forecast' },
@@ -372,7 +443,7 @@
   bindSeg($('#vr-view'), v => { VR.view = v; vrRender(true); });
   H['s-var'] = { enter() { vrRender(true); } };
 
-  /* ---------- 15. thank you ---------- */
+  /* ---------- 16. thank you ---------- */
   const ICONS = {
     line: '<path d="M3 20h18M4 16l4-5 4 3 7-8"/><circle cx="19" cy="6" r="1.4"/>',
     bars: '<path d="M4 20V11M10 20V5M16 20v-8M3 20h18"/>',
